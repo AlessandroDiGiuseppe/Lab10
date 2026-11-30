@@ -17,3 +17,35 @@ class Controller:
         * Lista di Collegamenti che superano l'importo indicato come soglia
         """
         # TODO
+        valore_str = self._view.importo_medio_minimo.value
+
+        if not valore_str or valore_str.strip() == "":
+            self._view.show_alert("Inserire un valore numerico per l'importo medio minimo.")
+            return
+
+        try:
+            threshold = float(valore_str)
+            if threshold < 0:
+                self._view.show_alert("Inserire un importo maggiore o uguale a zero.")
+                return
+        except ValueError:
+            self._view.show_alert("Il valore inserito non è un numero valido.")
+            return
+
+        self._model.costruisci_grafo(threshold)
+        self._view.lista_visualizzazione.controls.clear()
+        self._view.lista_visualizzazione.controls.append(
+            ft.Text(f"Numero di Filiali: {self._model.get_num_nodes()}")
+        )
+        self._view.lista_visualizzazione.controls.append(
+            ft.Text(f"Numero di Collegamenti: {self._model.get_num_edges()}")
+        )
+
+        edges = self._model.get_all_edges()
+        for i, (u, v, data) in enumerate(edges, start=1):
+            peso = data["weight"]
+            self._view.lista_visualizzazione.controls.append(
+                ft.Text(f"{i}) [{u} -> {v}] -- Importo medio per bonifico: € {peso:.2f}")
+            )
+
+        self._view.update()
